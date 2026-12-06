@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Haier Pearl Remote</string>
+    <string name="header_title">HAIER PEARL INVERTER</string>
+    <string name="header_subtitle">HSU-18HFP • 1.5 Ton</string>
+    <string name="status_running">RUNNING</string>
+    <string name="status_standby">STANDBY</string>
+    <string name="ir_ready">IR READY</string>
+    <string name="ir_sent">IR SENT</string>
+    <string name="ir_missing">NO IR BLASTER</string>
+    <string name="temp_standby">--°C</string>
+    <string name="btn_minus">−</string>
+    <string name="btn_plus">+</string>
+    <string name="power_turn_on">POWER ON</string>
+    <string name="power_turn_off">POWER OFF</string>
+</resources>

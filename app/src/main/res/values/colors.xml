@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="amoled_black">#000000</color>
+    <color name="card_bg">#0D1117</color>
+    <color name="card_border">#1E293B</color>
+    <color name="btn_dark_bg">#111827</color>
+    <color name="btn_dark_pressed">#1F2937</color>
+    <color name="btn_dark_border">#263244</color>
+    <color name="btn_active_bg">#0C1E35</color>
+    <color name="btn_active_pressed">#122D4F</color>
+    <color name="btn_active_border">#38BDF8</color>
+
+    <color name="power_off_bg">#059669</color>
+    <color name="power_off_pressed">#047857</color>
+    <color name="power_on_bg">#DC2626</color>
+    <color name="power_on_pressed">#B91C1C</color>
+
+    <color name="text_primary">#F8FAFC</color>
+    <color name="text_secondary">#94A3B8</color>
+    <color name="text_muted">#475569</color>
+
+    <color name="mode_cool">#38BDF8</color>
+    <color name="mode_heat">#FB923C</color>
+    <color name="mode_dry">#2DD4BF</color>
+    <color name="mode_fan">#C084FC</color>
+    <color name="mode_auto">#FFFFFF</color>
+
+    <color name="status_ready">#94A3B8</color>
+    <color name="status_sent">#10B981</color>
+    <color name="status_error">#EF4444</color>
+    <color name="status_running">#10B981</color>
+    <color name="status_standby">#64748B</color>
+</resources>

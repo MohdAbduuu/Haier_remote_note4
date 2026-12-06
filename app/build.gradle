@@ -1,0 +1,94 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.haier.pearl.remote'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.haier.pearl.remote"
+        minSdk 19
+        targetSdk 33
+        versionCode 1
+        versionName "1.0"
+    }
+
+    signingConfigs {
+        debug {
+            enableV1Signing true
+            enableV2Signing true
+        }
+        release {
+            // Signed with local release keystore if present, otherwise falls back to debug keystore
+            // so the release APK is immediately sideloadable on Samsung Galaxy Note 4 (API 19-23 requires v1).
+            def releaseStore = file("release.keystore")
+            if (releaseStore.exists()) {
+                storeFile releaseStore
+                storePassword "haierpearl"
+                keyAlias "haierpearl"
+                keyPassword "haierpearl"
+            } else {
+                storeFile signingConfigs.debug.storeFile
+                storePassword signingConfigs.debug.storePassword
+                keyAlias signingConfigs.debug.keyAlias
+                keyPassword signingConfigs.debug.keyPassword
+            }
+            enableV1Signing true
+            enableV2Signing true
+        }
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled false
+            shrinkResources false
+            signingConfig signingConfigs.debug
+        }
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        abortOnError false
+    }
+}
+
+dependencies {
+}
+
+// Pure-Java zero-dependency unit test task (keeps dependencies {} completely empty)
+def testBuildDir = layout.buildDirectory.dir("pure-java-tests")
+
+tasks.register('compilePureJavaTests', JavaCompile) {
+    source = files(
+        'src/main/java/com/haier/pearl/remote/HaierState.java',
+        'src/main/java/com/haier/pearl/remote/HaierIrEncoder.java',
+        'src/test/java/com/haier/pearl/remote/HaierIrEncoderTest.java'
+    )
+    classpath = files()
+    destinationDirectory.set(testBuildDir)
+    sourceCompatibility = '1.8'
+    targetCompatibility = '1.8'
+}
+
+tasks.register('runPureJavaTests', JavaExec) {
+    dependsOn 'compilePureJavaTests'
+    classpath = files(testBuildDir)
+    mainClass.set('com.haier.pearl.remote.HaierIrEncoderTest')
+}
+
+afterEvaluate {
+    tasks.named('test') {
+        dependsOn 'runPureJavaTests'
+    }
+}
