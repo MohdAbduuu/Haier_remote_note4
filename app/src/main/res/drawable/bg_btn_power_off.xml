@@ -2,14 +2,14 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_pressed="true">
         <shape android:shape="rectangle">
-            <solid android:color="@color/power_off_pressed" />
-            <corners android:radius="16dp" />
+            <solid android:color="@color/power_standby_pressed" />
+            <stroke android:width="1.5dp" android:color="@color/eva_green" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/power_off_bg" />
-            <corners android:radius="16dp" />
+            <solid android:color="@color/power_standby_bg" />
+            <stroke android:width="1.5dp" android:color="@color/eva_green" />
         </shape>
     </item>
 </selector>

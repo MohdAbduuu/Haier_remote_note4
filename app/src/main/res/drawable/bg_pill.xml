@@ -2,16 +2,12 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_pressed="true">
         <shape android:shape="rectangle">
-            <solid android:color="@color/btn_active_pressed" />
-            <stroke android:width="1dp" android:color="@color/btn_active_border" />
-            <corners android:radius="16dp" />
+            <solid android:color="@color/eva_indigo_pressed" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/btn_active_bg" />
-            <stroke android:width="1dp" android:color="@color/btn_active_border" />
-            <corners android:radius="16dp" />
+            <solid android:color="@color/eva_indigo" />
         </shape>
     </item>
 </selector>

@@ -1,33 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="amoled_black">#000000</color>
-    <color name="card_bg">#0D1117</color>
-    <color name="card_border">#1E293B</color>
-    <color name="btn_dark_bg">#111827</color>
-    <color name="btn_dark_pressed">#1F2937</color>
-    <color name="btn_dark_border">#263244</color>
-    <color name="btn_active_bg">#0C1E35</color>
-    <color name="btn_active_pressed">#122D4F</color>
-    <color name="btn_active_border">#38BDF8</color>
+    <!-- EVA-01 Core Palette -->
+    <color name="eva_bg">#120F1B</color>
+    <color name="eva_card_left">#1C152B</color>
+    <color name="eva_card_right">#4C225E</color>
+    <color name="eva_card_border">#5B4F78</color>
 
-    <color name="power_off_bg">#059669</color>
-    <color name="power_off_pressed">#047857</color>
-    <color name="power_on_bg">#DC2626</color>
-    <color name="power_on_pressed">#B91C1C</color>
+    <color name="eva_green">#9FE855</color>
+    <color name="eva_green_dark">#1C3B10</color>
+    <color name="eva_green_pressed">#8AD442</color>
+    <color name="eva_green_tile_bg">#24341C</color>
+    <color name="eva_green_tile_pressed">#2F4524</color>
 
-    <color name="text_primary">#F8FAFC</color>
-    <color name="text_secondary">#94A3B8</color>
-    <color name="text_muted">#475569</color>
+    <color name="eva_amber">#F4B829</color>
+    <color name="eva_purple">#532566</color>
+    <color name="eva_purple_pressed">#6B3182</color>
+    <color name="eva_purple_border">#7A568C</color>
 
-    <color name="mode_cool">#38BDF8</color>
-    <color name="mode_heat">#FB923C</color>
-    <color name="mode_dry">#2DD4BF</color>
-    <color name="mode_fan">#C084FC</color>
-    <color name="mode_auto">#FFFFFF</color>
+    <color name="eva_indigo">#6A65A8</color>
+    <color name="eva_indigo_pressed">#7D78BD</color>
 
-    <color name="status_ready">#94A3B8</color>
-    <color name="status_sent">#10B981</color>
-    <color name="status_error">#EF4444</color>
-    <color name="status_running">#10B981</color>
-    <color name="status_standby">#64748B</color>
+    <!-- Control Bank Tiles -->
+    <color name="tile_bg">#1B1528</color>
+    <color name="tile_pressed">#2A213D</color>
+    <color name="tile_border">#493F63</color>
+
+    <!-- Power Off (Standby) -->
+    <color name="power_standby_bg">#1C2418</color>
+    <color name="power_standby_pressed">#273422</color>
+
+    <!-- Text & Icons -->
+    <color name="text_white">#FFFFFF</color>
+    <color name="text_label">#A89EC0</color>
+    <color name="text_muted">#5E5475</color>
+    <color name="icon_muted">#9E93BA</color>
+    <color name="status_error">#FF4D6D</color>
 </resources>

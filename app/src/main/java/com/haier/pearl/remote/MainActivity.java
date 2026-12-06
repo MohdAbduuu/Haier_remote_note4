@@ -2,15 +2,9 @@ package com.haier.pearl.remote;
 
 import android.app.Activity;
 import android.content.SharedPreferences;
-import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.text.SpannableStringBuilder;
-import android.text.Spanned;
-import android.text.style.ForegroundColorSpan;
-import android.text.style.RelativeSizeSpan;
-import android.text.style.StyleSpan;
 import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
 import android.view.View;
@@ -18,7 +12,7 @@ import android.widget.Button;
 import android.widget.TextView;
 
 /**
- * Zero-bloat native Activity for controlling a Haier Pearl Inverter 1.5 Ton AC
+ * EVA-01 themed native Activity for controlling a Haier Pearl Inverter 1.5 Ton AC
  * using the Samsung Galaxy Note 4 built-in IR blaster.
  */
 public class MainActivity extends Activity implements View.OnClickListener {
@@ -44,28 +38,58 @@ public class MainActivity extends Activity implements View.OnClickListener {
     private IrTransmitter transmitter;
 
     private View rootContainer;
-    private Button btnProtocol;
-    private TextView tvPowerStatus;
-    private TextView tvIrStatus;
     private TextView tvTemp;
-    private TextView tvModeStatus;
-    private TextView tvFanStatus;
-    private TextView tvSwingStatus;
-    private TextView tvExtrasStatus;
+    private TextView tvTempUnit;
+    private EvaTempBarView evaTempBar;
+    private EvaIconView ivHeroModeIcon;
+    private TextView tvHeroMode;
 
     private Button btnTempDown;
-    private Button btnPower;
+    private View btnPower;
+    private EvaIconView ivPowerIcon;
+    private TextView tvPowerLabel;
+    private TextView tvPowerBadge;
     private Button btnTempUp;
+    private Button btnProtocol;
 
-    private Button btnMode;
-    private Button btnFan;
-    private Button btnBoost;
-    private Button btnSwingV;
-    private Button btnSwingH;
-    private Button btnSleep;
-    private Button btnClean;
-    private Button btnTimer;
-    private Button btnDisplay;
+    private View btnMode;
+    private TextView tvModeVal;
+    private EvaIconView ivModeIcon;
+
+    private View btnFan;
+    private TextView tvFanVal;
+    private EvaIconView ivFanIcon;
+
+    private View btnBoost;
+    private TextView tvBoostVal;
+    private EvaIconView ivBoostIcon;
+
+    private View btnSwingV;
+    private TextView tvSwingVVal;
+    private EvaIconView ivSwingVIcon;
+
+    private View btnSwingH;
+    private TextView tvSwingHVal;
+    private EvaIconView ivSwingHIcon;
+
+    private View btnSleep;
+    private TextView tvSleepVal;
+    private EvaIconView ivSleepIcon;
+
+    private View btnClean;
+    private TextView tvCleanVal;
+    private EvaIconView ivCleanIcon;
+
+    private View btnTimer;
+    private TextView tvTimerVal;
+    private EvaIconView ivTimerIcon;
+
+    private View btnDisplay;
+    private TextView tvLedVal;
+    private EvaIconView ivLedIcon;
+
+    private View viewIrDot;
+    private TextView tvIrStatus;
 
     private final Runnable resetIrStatusRunnable = new Runnable() {
         @Override
@@ -79,7 +103,9 @@ public class MainActivity extends Activity implements View.OnClickListener {
         public void onTransmitSuccess() {
             uiHandler.removeCallbacks(resetIrStatusRunnable);
             tvIrStatus.setText(R.string.ir_sent);
-            tvIrStatus.setTextColor(getResources().getColor(R.color.status_sent));
+            int amber = getResources().getColor(R.color.eva_amber);
+            tvIrStatus.setTextColor(amber);
+            viewIrDot.setBackgroundColor(amber);
             uiHandler.postDelayed(resetIrStatusRunnable, IR_FLASH_DURATION_MS);
         }
 
@@ -87,8 +113,10 @@ public class MainActivity extends Activity implements View.OnClickListener {
         public void onTransmitFailure() {
             uiHandler.removeCallbacks(resetIrStatusRunnable);
             if (!transmitter.hasIrEmitter()) {
+                int err = getResources().getColor(R.color.status_error);
                 tvIrStatus.setText(R.string.ir_missing);
-                tvIrStatus.setTextColor(getResources().getColor(R.color.status_error));
+                tvIrStatus.setTextColor(err);
+                viewIrDot.setBackgroundColor(err);
             } else {
                 updateIrIdleStatus();
             }
@@ -118,28 +146,58 @@ public class MainActivity extends Activity implements View.OnClickListener {
 
     private void bindViews() {
         rootContainer = findViewById(R.id.rootContainer);
-        btnProtocol = (Button) findViewById(R.id.btnProtocol);
-        tvPowerStatus = (TextView) findViewById(R.id.tvPowerStatus);
-        tvIrStatus = (TextView) findViewById(R.id.tvIrStatus);
         tvTemp = (TextView) findViewById(R.id.tvTemp);
-        tvModeStatus = (TextView) findViewById(R.id.tvModeStatus);
-        tvFanStatus = (TextView) findViewById(R.id.tvFanStatus);
-        tvSwingStatus = (TextView) findViewById(R.id.tvSwingStatus);
-        tvExtrasStatus = (TextView) findViewById(R.id.tvExtrasStatus);
+        tvTempUnit = (TextView) findViewById(R.id.tvTempUnit);
+        evaTempBar = (EvaTempBarView) findViewById(R.id.evaTempBar);
+        ivHeroModeIcon = (EvaIconView) findViewById(R.id.ivHeroModeIcon);
+        tvHeroMode = (TextView) findViewById(R.id.tvHeroMode);
 
         btnTempDown = (Button) findViewById(R.id.btnTempDown);
-        btnPower = (Button) findViewById(R.id.btnPower);
+        btnPower = findViewById(R.id.btnPower);
+        ivPowerIcon = (EvaIconView) findViewById(R.id.ivPowerIcon);
+        tvPowerLabel = (TextView) findViewById(R.id.tvPowerLabel);
+        tvPowerBadge = (TextView) findViewById(R.id.tvPowerBadge);
         btnTempUp = (Button) findViewById(R.id.btnTempUp);
+        btnProtocol = (Button) findViewById(R.id.btnProtocol);
 
-        btnMode = (Button) findViewById(R.id.btnMode);
-        btnFan = (Button) findViewById(R.id.btnFan);
-        btnBoost = (Button) findViewById(R.id.btnBoost);
-        btnSwingV = (Button) findViewById(R.id.btnSwingV);
-        btnSwingH = (Button) findViewById(R.id.btnSwingH);
-        btnSleep = (Button) findViewById(R.id.btnSleep);
-        btnClean = (Button) findViewById(R.id.btnClean);
-        btnTimer = (Button) findViewById(R.id.btnTimer);
-        btnDisplay = (Button) findViewById(R.id.btnDisplay);
+        btnMode = findViewById(R.id.btnMode);
+        tvModeVal = (TextView) findViewById(R.id.tvModeVal);
+        ivModeIcon = (EvaIconView) findViewById(R.id.ivModeIcon);
+
+        btnFan = findViewById(R.id.btnFan);
+        tvFanVal = (TextView) findViewById(R.id.tvFanVal);
+        ivFanIcon = (EvaIconView) findViewById(R.id.ivFanIcon);
+
+        btnBoost = findViewById(R.id.btnBoost);
+        tvBoostVal = (TextView) findViewById(R.id.tvBoostVal);
+        ivBoostIcon = (EvaIconView) findViewById(R.id.ivBoostIcon);
+
+        btnSwingV = findViewById(R.id.btnSwingV);
+        tvSwingVVal = (TextView) findViewById(R.id.tvSwingVVal);
+        ivSwingVIcon = (EvaIconView) findViewById(R.id.ivSwingVIcon);
+
+        btnSwingH = findViewById(R.id.btnSwingH);
+        tvSwingHVal = (TextView) findViewById(R.id.tvSwingHVal);
+        ivSwingHIcon = (EvaIconView) findViewById(R.id.ivSwingHIcon);
+
+        btnSleep = findViewById(R.id.btnSleep);
+        tvSleepVal = (TextView) findViewById(R.id.tvSleepVal);
+        ivSleepIcon = (EvaIconView) findViewById(R.id.ivSleepIcon);
+
+        btnClean = findViewById(R.id.btnClean);
+        tvCleanVal = (TextView) findViewById(R.id.tvCleanVal);
+        ivCleanIcon = (EvaIconView) findViewById(R.id.ivCleanIcon);
+
+        btnTimer = findViewById(R.id.btnTimer);
+        tvTimerVal = (TextView) findViewById(R.id.tvTimerVal);
+        ivTimerIcon = (EvaIconView) findViewById(R.id.ivTimerIcon);
+
+        btnDisplay = findViewById(R.id.btnDisplay);
+        tvLedVal = (TextView) findViewById(R.id.tvLedVal);
+        ivLedIcon = (EvaIconView) findViewById(R.id.ivLedIcon);
+
+        viewIrDot = findViewById(R.id.viewIrDot);
+        tvIrStatus = (TextView) findViewById(R.id.tvIrStatus);
 
         btnProtocol.setOnClickListener(this);
         btnTempDown.setOnClickListener(this);
@@ -242,114 +300,113 @@ public class MainActivity extends Activity implements View.OnClickListener {
 
     private void updateIrIdleStatus() {
         if (transmitter.hasIrEmitter()) {
+            int green = getResources().getColor(R.color.eva_green);
             tvIrStatus.setText(R.string.ir_ready);
-            tvIrStatus.setTextColor(getResources().getColor(R.color.status_ready));
+            tvIrStatus.setTextColor(green);
+            viewIrDot.setBackgroundColor(green);
         } else {
+            int err = getResources().getColor(R.color.status_error);
             tvIrStatus.setText(R.string.ir_missing);
-            tvIrStatus.setTextColor(getResources().getColor(R.color.status_error));
+            tvIrStatus.setTextColor(err);
+            viewIrDot.setBackgroundColor(err);
         }
     }
 
     private void renderUi() {
-        // Protocol pill
-        btnProtocol.setText(state.getProtocolName() + " \u25BE");
+        int evaGreen = getResources().getColor(R.color.eva_green);
+        int evaAmber = getResources().getColor(R.color.eva_amber);
+        int evaBg = getResources().getColor(R.color.eva_bg);
+        int textWhite = getResources().getColor(R.color.text_white);
+        int textMuted = getResources().getColor(R.color.text_muted);
+        int iconMuted = getResources().getColor(R.color.icon_muted);
 
-        // Power status & temperature display
+        // Protocol selector
+        btnProtocol.setText(state.getProtocolName() + "  \u25BE");
+
+        // Hero Temperature & 15-Segment Bar
         if (state.power) {
-            tvPowerStatus.setText(R.string.status_running);
-            tvPowerStatus.setTextColor(getResources().getColor(R.color.status_running));
-            tvTemp.setText(state.tempC + "\u00B0C");
-            tvTemp.setTextColor(getModeColor(state.mode));
-            btnPower.setText(R.string.power_turn_off);
-            btnPower.setBackgroundResource(R.drawable.bg_btn_power_on);
+            tvTemp.setText(String.valueOf(state.tempC));
+            tvTemp.setTextColor(evaAmber);
+            tvTempUnit.setTextColor(evaAmber);
         } else {
-            tvPowerStatus.setText(R.string.status_standby);
-            tvPowerStatus.setTextColor(getResources().getColor(R.color.status_standby));
-            tvTemp.setText(R.string.temp_standby);
-            tvTemp.setTextColor(getResources().getColor(R.color.text_muted));
-            btnPower.setText(R.string.power_turn_on);
+            tvTemp.setText("--");
+            tvTemp.setTextColor(textMuted);
+            tvTempUnit.setTextColor(textMuted);
+        }
+        evaTempBar.setTemp(state.tempC, state.power);
+
+        // Hero Current Mode
+        int modeIcon = getModeIcon(state.mode);
+        tvHeroMode.setText(state.power ? state.getModeLabel() : "STANDBY");
+        tvHeroMode.setTextColor(state.power ? evaGreen : textMuted);
+        ivHeroModeIcon.setIcon(modeIcon, state.power ? evaGreen : textMuted);
+
+        // Primary Power Button
+        if (state.power) {
+            btnPower.setBackgroundResource(R.drawable.bg_btn_power_on);
+            ivPowerIcon.setIcon(EvaIconView.ICON_POWER, evaBg);
+            tvPowerLabel.setTextColor(evaBg);
+            tvPowerBadge.setText(R.string.badge_on);
+            tvPowerBadge.setBackgroundColor(getResources().getColor(R.color.eva_green_dark));
+            tvPowerBadge.setTextColor(evaGreen);
+        } else {
             btnPower.setBackgroundResource(R.drawable.bg_btn_power_off);
+            ivPowerIcon.setIcon(EvaIconView.ICON_POWER, evaGreen);
+            tvPowerLabel.setTextColor(evaGreen);
+            tvPowerBadge.setText(R.string.badge_off);
+            tvPowerBadge.setBackgroundColor(evaBg);
+            tvPowerBadge.setTextColor(getResources().getColor(R.color.text_label));
         }
 
-        // LCD summary rows
-        tvModeStatus.setText("MODE: " + state.getModeLabel());
-        tvFanStatus.setText("FAN: " + state.getFanLabel());
-        tvSwingStatus.setText("V:" + state.getSwingVLabel() + " H:" + state.getSwingHLabel());
-        tvExtrasStatus.setText(buildExtrasSummary());
+        // Control Bank 3x3 Tiles
+        styleTile(btnMode, tvModeVal, ivModeIcon, state.getModeLabel(), modeIcon, state.power, evaGreen, textWhite, iconMuted);
+        styleTile(btnFan, tvFanVal, ivFanIcon, state.getFanLabel(), EvaIconView.ICON_FAN, state.power && state.fan != HaierState.FAN_AUTO, evaGreen, textWhite, iconMuted);
+        styleTile(btnBoost, tvBoostVal, ivBoostIcon, state.getBoostLabel(), EvaIconView.ICON_BOLT, state.boost != HaierState.BOOST_NORMAL, evaGreen, textWhite, iconMuted);
+        styleTile(btnSwingV, tvSwingVVal, ivSwingVIcon, state.getSwingVLabel(), EvaIconView.ICON_SWING_V, state.swingV != HaierState.SWING_V_OFF, evaGreen, textWhite, iconMuted);
+        styleTile(btnSwingH, tvSwingHVal, ivSwingHIcon, state.getSwingHLabel(), EvaIconView.ICON_SWING_H, state.swingH != HaierState.SWING_H_OFF, evaGreen, textWhite, iconMuted);
+        styleTile(btnSleep, tvSleepVal, ivSleepIcon, state.sleep ? "ON" : "OFF", EvaIconView.ICON_MOON, state.sleep, evaGreen, textWhite, iconMuted);
+        styleTile(btnClean, tvCleanVal, ivCleanIcon, state.healthClean ? "ON" : "OFF", EvaIconView.ICON_SPARKLES, state.healthClean, evaGreen, textWhite, iconMuted);
 
-        // 3x3 Function Grid tiles
-        styleGridButton(btnMode, "MODE", state.getModeLabel(), state.power);
-        styleGridButton(btnFan, "FAN", state.getFanLabel(), state.power && state.fan != HaierState.FAN_AUTO);
-        styleGridButton(btnBoost, "BOOST", state.getBoostLabel(), state.boost != HaierState.BOOST_NORMAL);
-        styleGridButton(btnSwingV, "V-SWING", state.getSwingVLabel(), state.swingV != HaierState.SWING_V_OFF);
-        styleGridButton(btnSwingH, "H-SWING", state.getSwingHLabel(), state.swingH != HaierState.SWING_H_OFF);
-        styleGridButton(btnSleep, "SLEEP", state.sleep ? "ON" : "OFF", state.sleep);
-        styleGridButton(btnClean, "CLEAN", state.healthClean ? "ON" : "OFF", state.healthClean);
-        String timerVal = (state.offTimerHours > 0) ? (state.offTimerHours + "h") : "OFF";
-        styleGridButton(btnTimer, "OFF TIMER", timerVal, state.offTimerHours > 0);
-        styleGridButton(btnDisplay, "DISPLAY", state.ledOff ? "LED OFF" : "LED ON", state.ledOff);
+        String timerVal = (state.offTimerHours > 0) ? (state.offTimerHours + "H") : "OFF";
+        styleTile(btnTimer, tvTimerVal, ivTimerIcon, timerVal, EvaIconView.ICON_TIMER, state.offTimerHours > 0, evaGreen, textWhite, iconMuted);
+
+        // LED tile: matches reference where LED ON has dark panel with bright green ON + green bulb
+        boolean ledOn = !state.ledOff;
+        btnDisplay.setBackgroundResource(R.drawable.bg_btn_dark);
+        tvLedVal.setText(ledOn ? "ON" : "OFF");
+        tvLedVal.setTextColor(ledOn ? evaGreen : textWhite);
+        ivLedIcon.setIcon(EvaIconView.ICON_BULB, ledOn ? evaGreen : iconMuted);
     }
 
-    private String buildExtrasSummary() {
-        StringBuilder sb = new StringBuilder();
-        sb.append(state.getBoostLabel());
-        if (state.sleep) {
-            sb.append(" \u2022 SLEEP");
-        }
-        if (state.healthClean) {
-            sb.append(" \u2022 CLEAN");
-        }
-        if (state.offTimerHours > 0) {
-            sb.append(" \u2022 OFF ").append(state.offTimerHours).append("h");
-        }
-        sb.append(state.ledOff ? " \u2022 LED OFF" : " \u2022 LED ON");
-        return sb.toString();
+    private void styleTile(View tile, TextView valueTv, EvaIconView iconView,
+                           String valueText, int iconType, boolean active,
+                           int activeColor, int defaultTextColor, int defaultIconColor) {
+        tile.setBackgroundResource(active ? R.drawable.bg_btn_active : R.drawable.bg_btn_dark);
+        valueTv.setText(valueText);
+        valueTv.setTextColor(active ? activeColor : defaultTextColor);
+        iconView.setIcon(iconType, active ? activeColor : defaultIconColor);
     }
 
-    private void styleGridButton(Button button, String title, String value, boolean active) {
-        button.setBackgroundResource(active ? R.drawable.bg_btn_active : R.drawable.bg_btn_dark);
-
-        SpannableStringBuilder ssb = new SpannableStringBuilder();
-        ssb.append(title);
-        int titleEnd = ssb.length();
-        ssb.append("\n");
-        int valueStart = ssb.length();
-        ssb.append(value);
-        int valueEnd = ssb.length();
-
-        int titleColor = getResources().getColor(R.color.text_secondary);
-        int valueColor = getResources().getColor(active ? R.color.mode_cool : R.color.text_primary);
-
-        ssb.setSpan(new ForegroundColorSpan(titleColor), 0, titleEnd, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        ssb.setSpan(new RelativeSizeSpan(0.82f), 0, titleEnd, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-
-        ssb.setSpan(new ForegroundColorSpan(valueColor), valueStart, valueEnd, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        ssb.setSpan(new StyleSpan(Typeface.BOLD), valueStart, valueEnd, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        ssb.setSpan(new RelativeSizeSpan(1.08f), valueStart, valueEnd, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-
-        button.setText(ssb);
-    }
-
-    private int getModeColor(int mode) {
+    private int getModeIcon(int mode) {
         switch (mode) {
-            case HaierState.MODE_COOL:
-                return getResources().getColor(R.color.mode_cool);
             case HaierState.MODE_HEAT:
-                return getResources().getColor(R.color.mode_heat);
+                return EvaIconView.ICON_FLAME;
             case HaierState.MODE_DRY:
-                return getResources().getColor(R.color.mode_dry);
+                return EvaIconView.ICON_DROP;
             case HaierState.MODE_FAN:
-                return getResources().getColor(R.color.mode_fan);
+                return EvaIconView.ICON_FAN;
             case HaierState.MODE_AUTO:
+                return EvaIconView.ICON_AUTO;
+            case HaierState.MODE_COOL:
             default:
-                return getResources().getColor(R.color.mode_auto);
+                return EvaIconView.ICON_SNOWFLAKE;
         }
     }
 
     private void loadState() {
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         state.protocol = clamp(prefs.getInt(KEY_PROTOCOL, HaierState.PROTOCOL_AC176), 0, 2);
-        state.power = prefs.getBoolean(KEY_POWER, false);
+        state.power = prefs.getBoolean(KEY_POWER, true);
         state.tempC = clamp(prefs.getInt(KEY_TEMP, 24), HaierState.MIN_TEMP_C, HaierState.MAX_TEMP_C);
         state.mode = clamp(prefs.getInt(KEY_MODE, HaierState.MODE_COOL), 0, 4);
         state.fan = clamp(prefs.getInt(KEY_FAN, HaierState.FAN_AUTO), 0, 3);
